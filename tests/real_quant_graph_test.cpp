@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <fstream>
 #include <print>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -51,6 +52,13 @@ namespace {
                 parameters.insert("emb", {{}, {256, 256}});
             }
 
+            std::vector<Mln::Sdk::Tensor> forward(
+                std::span<const Mln::Sdk::Tensor> inputs) override {
+                if (inputs.size() != 1)
+                    throw std::invalid_argument("Graph expects one input");
+                return {forward(inputs[0])};
+            }
+
             Mln::Sdk::Tensor forward(Mln::Sdk::Tensor input) {
                 for (const char *parameter : {"q4", "q5", "q6", "q8"}) {
                     Mln::Sdk::Tensor weight = parameters.at(parameter);
@@ -78,6 +86,13 @@ namespace {
                 parameters.insert("weight", {{}, {6144, 2048}});
             }
 
+            std::vector<Mln::Sdk::Tensor> forward(
+                std::span<const Mln::Sdk::Tensor> inputs) override {
+                if (inputs.size() != 1)
+                    throw std::invalid_argument("Q8MatMul expects one input");
+                return {forward(inputs[0])};
+            }
+
             Mln::Sdk::Tensor forward(Mln::Sdk::Tensor input) {
                 Mln::Sdk::Tensor weight = operations.insert<Mln::Sdk::Functional::Transpose>(
                     parameters.at("weight"), std::vector<int64_t>{1, 0});
@@ -91,6 +106,13 @@ namespace {
             Q8Gather() {
                 name = "q8gather";
                 parameters.insert("weight", {{}, {6144, 2048}});
+            }
+
+            std::vector<Mln::Sdk::Tensor> forward(
+                std::span<const Mln::Sdk::Tensor> inputs) override {
+                if (inputs.size() != 1)
+                    throw std::invalid_argument("Q8Gather expects one input");
+                return {forward(inputs[0])};
             }
 
             Mln::Sdk::Tensor forward(Mln::Sdk::Tensor indices) {

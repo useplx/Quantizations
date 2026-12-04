@@ -226,7 +226,7 @@ namespace Quantizations {
             const std::vector<int64_t> blocked{rows, groups, group_elements};
 
             Tensor codes = ops.insert<Functional::Const>(Weight{weight.name + ".q", blocked}, false,
-                                                         bits == 4 ? DType::Int4 : DType::Int8);
+                                                         bits == 4 ? DType::UInt4 : DType::Int8);
 
             Tensor scale = ops.insert<Functional::Const>(
                 Weight{weight.name + ".scale", {rows, groups}}, false, DType::Float16);
@@ -234,7 +234,7 @@ namespace Quantizations {
                 Weight{weight.name + ".zero", {rows, groups}}, false, DType::Float16);
             Tensor decoded = ops.insert<Functional::Map>(
                 std::vector<Functional::Map::Operand>{
-                    {std::move(codes), bits == 4 ? DType::Int4 : DType::Int8, {0, 1, 2}},
+                    {std::move(codes), bits == 4 ? DType::UInt4 : DType::Int8, {0, 1, 2}},
                     {std::move(scale), DType::Float16, {0, 1}},
                     {std::move(zero), DType::Float16, {0, 1}},
                 },

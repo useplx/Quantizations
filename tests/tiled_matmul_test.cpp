@@ -14,8 +14,10 @@
 #include <fstream>
 #include <optional>
 #include <print>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
     class Tiling final : public Mln::Sdk::Operation::Compatibility {
@@ -57,6 +59,13 @@ namespace {
             explicit Projection(int64_t rows, std::string module_name = "projection") {
                 name = std::move(module_name);
                 parameters.insert("weight", {{}, {rows, 2048}});
+            }
+
+            std::vector<Mln::Sdk::Tensor> forward(
+                std::span<const Mln::Sdk::Tensor> inputs) override {
+                if (inputs.size() != 1)
+                    throw std::invalid_argument("Projection expects one input");
+                return {forward(inputs[0])};
             }
 
             Mln::Sdk::Tensor forward(Mln::Sdk::Tensor input) {

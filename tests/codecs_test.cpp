@@ -138,15 +138,17 @@ namespace {
         }
         require(q && scales && zeros, "Q4K omitted a storage component");
         std::vector<float> output(count);
-        for (std::size_t group = 0; group < count / 32; ++group) {
+        constexpr std::size_t group_elements = 16;
+        for (std::size_t group = 0; group < count / group_elements; ++group) {
             const float scale = Quantizations::Common::half_to_float(
                 uint16_t((*scales)[group * 2]) | (uint16_t((*scales)[group * 2 + 1]) << 8));
             const float zero = Quantizations::Common::half_to_float(
                 uint16_t((*zeros)[group * 2]) | (uint16_t((*zeros)[group * 2 + 1]) << 8));
-            for (std::size_t lane = 0; lane < 32; ++lane) {
-                const uint8_t packed = (*q)[group * 16 + lane / 2];
+            for (std::size_t lane = 0; lane < group_elements; ++lane) {
+                const uint8_t packed = (*q)[group * (group_elements / 2) + lane / 2];
                 const uint8_t code = lane % 2 == 0 ? packed & 0x0f : packed >> 4;
-                output[group * 32 + lane] = (static_cast<float>(code) - zero) * scale;
+                output[group * group_elements + lane] =
+                    (static_cast<float>(code) - zero) * scale;
             }
         }
         return output;

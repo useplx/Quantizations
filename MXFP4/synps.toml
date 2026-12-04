@@ -1,0 +1,13 @@
+[package]
+name = "mxfp4"
+version = "1.0.0"
+description = "OCP MXFP4 E2M1 with E8M0 block scales"
+include_directories = ["include", "../.shared/include"]
+
+[build.graph.format]
+toolchain = "cpp"
+sources = ["src/package.cpp"]
+exports = ["mxfp4"]
+
+[capabilities]
+provides = ["quantization"]

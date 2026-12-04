@@ -3,6 +3,7 @@
 #include "Q6K/q6k.hpp"
 #include "Q8/q8.hpp"
 
+#include <mln/sdk/functional/const.hpp>
 #include <mln/sdk/operations.hpp>
 
 #include <cstdint>
@@ -47,12 +48,32 @@ namespace {
         }
         std::println("{} nodes={} ok", name, nodes);
     }
+
+    void require_q4_unsigned_codes() {
+        Mln::Sdk::Operations operations;
+        Quantizations::Q4K{}.decode(operations, Mln::Sdk::Weight{"model.w", {64, 256}},
+                                    Mln::DType::Float16);
+        for (const auto &operation : operations) {
+            if (operation->kind != Kind::Const)
+                continue;
+            const auto &constant =
+                static_cast<const Mln::Sdk::Functional::Const &>(*operation);
+            if (constant.weight.name == "model.w.q") {
+                if (constant.dtype != Mln::DType::UInt4)
+                    throw std::runtime_error("Q4K codes must be unsigned nibbles");
+                return;
+            }
+        }
+        throw std::runtime_error("Q4K code component missing");
+    }
+
 }
 
 int main() {
     const std::vector<int64_t> shape{64, 256};
     try {
         require_composable_graph("Q4K", Quantizations::Q4K{}, shape);
+        require_q4_unsigned_codes();
         require_composable_graph("Q5K", Quantizations::Q5K{}, shape);
         require_composable_graph("Q6K", Quantizations::Q6K{}, shape);
         require_composable_graph("Q8", Quantizations::Q8{}, shape);

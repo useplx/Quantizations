@@ -16,6 +16,7 @@ is an independent package, so applications depend only on the formats they use.
 | `Q5K` | GGML Q5_K | Five-bit K-block checkpoints. |
 | `Q6K` | GGML Q6_K | Six-bit K-block checkpoints. |
 | `KBlock` | Q5_K/Q6_K facade | Select K-block width through one dependency. |
+| `MXFP4` | OCP MXFP4 E2M1 with E8M0 scales | Four-bit values grouped in blocks of 32. |
 
 ## Add formats
 

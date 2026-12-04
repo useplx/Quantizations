@@ -11,7 +11,9 @@ namespace Quantizations {
         private:
             using MQ = Mln::Sdk::Codec;
 
-            static constexpr int64_t GROUP_ELEMENTS = 32;
+            // Smaller affine groups retain the Q4 storage while reducing error
+            // in recurrent language models, where projection noise compounds.
+            static constexpr int64_t GROUP_ELEMENTS = 16;
             static constexpr int64_t BITS = 4;
             static constexpr long MINIMUM = 0;
             static constexpr long MAXIMUM = 15;
